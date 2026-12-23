@@ -1,0 +1,10 @@
+
+> davomat-frontend@1.0.0 start
+> next start -p 3007
+
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.1.72:3007
+
+ ✓ Starting...
+ ✓ Ready in 489ms

@@ -1,0 +1,24 @@
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +20ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [InstanceLoader] ThrottlerModule dependencies initialized +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +2ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [InstanceLoader] AppModule dependencies initialized +2ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RoutesResolver] ApiController {/}: +57ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/challenge, GET} route +6ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/login, POST} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/logout, POST} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/me, GET} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/day, GET} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/month, GET} route +0ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/reports/:id, DELETE} route +2ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/settings, GET} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/settings, PUT} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/workers, GET} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/workers/:id, PUT} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [RouterExplorer] Mapped {/workers/:id, DELETE} route +1ms
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [Baza] Davomat jadvallari tayyor
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [Telegram] Bot guruhni tinglayapti
+[Nest] 11996  - 11/07/2026, 2:43:09 PM     LOG [NestApplication] Nest application successfully started +1ms
+Davomat backendi ishga tushdi: http://127.0.0.1:4200
+[Nest] 11996  - 11/07/2026, 2:48:04 PM    WARN [Telegram] getUpdates: fetch failed
+[Nest] 11996  - 11/07/2026, 2:49:16 PM    WARN [Telegram] getUpdates: fetch failed
