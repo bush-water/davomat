@@ -104,7 +104,7 @@ export class BotService implements OnApplicationBootstrap, OnModuleDestroy {
        WHERE w.left_at IS NULL
          AND EXISTS (SELECT 1 FROM davomat_checkins c WHERE c.worker_id = w.telegram_id AND c.work_date = $1)
          AND NOT EXISTS (SELECT 1 FROM davomat_reports r WHERE r.worker_id = w.telegram_id AND r.status <> 'rejected'
-                         AND r.work_date = $1)
+                         AND r.work_date = $1 AND (r.at AT TIME ZONE 'Asia/Tashkent')::date = $1)
        ORDER BY 2`, [today],
     );
     await this.db.setSetting('asked_date', today);
@@ -270,19 +270,28 @@ export class BotService implements OnApplicationBootstrap, OnModuleDestroy {
       return;
     }
 
-    // 2) Son — ish hisoboti. Ish tugash vaqtidan (18:00) keyin yozilgani ertangi kunga yoziladi (foydalanuvchi so'ragan).
+    // 2) Son — ish hisoboti. Ish tugash vaqtidan (18:00) oldin yozilgani bugunga yoziladi. Undan keyin birinchi yozilgan son
+    // ham bugunniki (botning "bugun nechta qildingiz?" savoliga javob). Bugungi son allaqachon yozilgan bo'lsa, keyingisi
+    // 18:00 dan keyingi qo'shimcha ish: ertangi kunga yoziladi (foydalanuvchi so'ragan).
     // Bugun ham, o'sha kunga ham dumaloq video yubormagan (ishga kelmagan) ishchidan qabul qilinmaydi
     const time = at.toLocaleTimeString('ru-RU', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit' });
-    const nextDay = time >= await this.db.getSetting('work_end', DEFAULT_WORK_END);
-    const day = await this.db.query<{ today: string; work_date: string }>(
-      `SELECT ($1::timestamptz AT TIME ZONE 'Asia/Tashkent')::date::text today,
-         (($1::timestamptz AT TIME ZONE 'Asia/Tashkent')::date + $2::int)::text work_date`, [at, nextDay ? 1 : 0],
+    const afterEnd = time >= await this.db.getSetting('work_end', DEFAULT_WORK_END);
+    const today = at.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tashkent' });
+    // came — bugun ishga kelgan; counted — bugungi son bugun allaqachon yozilgan
+    // (kechagi qo'shimcha ish ham work_date = bugun bo'ladi, lekin u kecha yozilgan — hisobga olinmaydi)
+    const state = await this.db.query<{ came: boolean; counted: boolean; tomorrow: string }>(
+      `SELECT EXISTS (SELECT 1 FROM davomat_checkins WHERE worker_id = $1 AND work_date = $2::date) came,
+         EXISTS (SELECT 1 FROM davomat_reports WHERE worker_id = $1 AND work_date = $2::date AND status <> 'rejected'
+           AND (at AT TIME ZONE 'Asia/Tashkent')::date = $2::date) counted,
+         ($2::date + 1)::text tomorrow`, [u.id, today],
     );
-    const { today, work_date: workDate } = day.rows[0];
-    const came = await this.db.query(
-      `SELECT 1 FROM davomat_checkins WHERE worker_id = $1 AND work_date IN ($2::date, $3::date) LIMIT 1`, [u.id, today, workDate],
-    );
-    if (!came.rowCount) {
+    const { came, counted, tomorrow } = state.rows[0];
+    const nextDay = afterEnd && (counted || !came);
+    const workDate = nextDay ? tomorrow : today;
+    const allowed = came || (afterEnd && (await this.db.query(
+      `SELECT 1 FROM davomat_checkins WHERE worker_id = $1 AND work_date = $2::date LIMIT 1`, [u.id, tomorrow],
+    )).rowCount);
+    if (!allowed) {
       await this.reply(m, `⛔ Bugun ishga kelganingiz yozilmagan, shuning uchun son qabul qilinmadi. Avval dumaloq video yuboring, keyin sonini yozing`);
       return;
     }
@@ -338,7 +347,8 @@ export class BotService implements OnApplicationBootstrap, OnModuleDestroy {
   private async help() {
     const end = await this.db.getSetting('work_end', DEFAULT_WORK_END);
     return `Ishga kelganingizda shu yerga dumaloq video yuboring — davomat bo'lib yoziladi. `
-      + `Soat ${end} da bot o'zi bugun nechta qilganingizni so'raydi — sonini yozing, masalan 10`;
+      + `Soat ${end} da bot o'zi bugun nechta qilganingizni so'raydi — sonini yozing, masalan 10. `
+      + `Undan keyin yana ishlasangiz, qo'shimcha sonni yozing — u ertangi kunga yoziladi`;
   }
 
   private async reply(m: TgMessage, text: string, keyboard?: Record<string, unknown>) {
